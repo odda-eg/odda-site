@@ -138,7 +138,7 @@
     const fail = (m) => { if (errBox) { errBox.textContent = m; errBox.style.display = 'block'; } };
 
     if (name.length < 2) return fail('اكتب اسمك الكامل.');
-    if (!/^01[0-9]{9}$/.test(phone)) return fail('رقم واتساب غير صحيح (11 رقمًا يبدأ بـ01).');
+    if (!/^01[0-9]{9}$/.test(phone)) return fail('رقم تليجرام غير صحيح (11 رقمًا يبدأ بـ01).');
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('بريد إلكتروني غير صحيح.');
 
     const lines = cartLines();
@@ -171,7 +171,7 @@
       return;
     }
     const lines = order.items.map(i => '• ' + i.name + ' × ' + i.qty + ' — ' + (i.price * i.qty) + ' ج.م').join('\n');
-    const waText = 'طلب جديد من عدة\nرقم الطلب: ' + order.id + '\nالاسم: ' + order.customer.name + '\nرقم الواتساب: ' + order.customer.phone + '\n'
+    const waText = 'طلب جديد من عدة\nرقم الطلب: ' + order.id + '\nالاسم: ' + order.customer.name + '\nرقم تليجرام: ' + order.customer.phone + '\n'
       + 'المنتجات:\n' + lines + '\n'
       + (order.discount ? 'كود الخصم: ' + order.discount.code + ' (−' + order.discount.amount + ' ج.م)\n' : '')
       + 'الإجمالي: ' + order.total + ' ج.م\nطريقة الدفع: إنستاباي على ' + PAY_TO + '\nمرفق صورة التحويل على إنستاباي.';
@@ -182,7 +182,7 @@
         <p style="margin-top:14px">المبلغ المطلوب: <strong>${money(order.total)}</strong>${order.discount ? `<div class="small muted">قبل الخصم ${money(order.subtotal)} — خصم ${order.discount.percent}% (${order.discount.code})</div>` : ''}</p>
         <ol>
           <li>حوّل المبلغ على رقم إنستاباي: <strong style="direction:ltr;display:inline-block">${PAY_TO}</strong></li>
-          <li>ابعت صورة التحويل على واتساب مع رقم الطلب.</li>
+          <li>ابعت صورة التحويل على تليجرام مع رقم الطلب.</li>
           <li>بعد التأكد من التحويل تُرسل الملفات على نفس المحادثة.</li>
         </ol>
         <a class="btn amber" id="tg-btn" target="_blank" rel="noopener" href="${TG_LINK}">إرسال الطلب وتأكيد التحويل على تليجرام</a>
@@ -207,7 +207,7 @@
     const name = (data.name || '').trim(), contact = (data.contact || '').trim();
     const fail = (m) => { if (errBox) { errBox.textContent = m; errBox.style.display = 'block'; } };
     if (name.length < 2) return fail('اكتب اسمك.');
-    if (!/^01[0-9]{9}$/.test(contact)) return fail('رقم واتساب غير صحيح (11 رقمًا يبدأ بـ01).');
+    if (!/^01[0-9]{9}$/.test(contact)) return fail('رقم تليجرام غير صحيح (11 رقمًا يبدأ بـ01).');
     const done = $('#magnet-done');
     if (done) {
       done.style.display = 'block';
@@ -219,7 +219,7 @@
     toast('القائمة جاهزة للتنزيل.');
   }
 
-  /* ---------- contact form (واتساب) ---------- */
+  /* ---------- contact form (تليجرام) ---------- */
   function submitLead(e) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.target).entries());
@@ -248,7 +248,7 @@
           <div class="price" style="font-size:32px;font-weight:700;color:var(--teal);margin:14px 0">${money(p.price)}</div>
           <button class="btn" data-add="${p.id}">أضف إلى السلة</button>
           <a class="btn ghost" href="checkout.html" style="margin-inline-start:8px">إتمام الطلب</a>
-          <div class="notice info" style="margin-top:18px">ملفات رقمية تُرسل على واتساب بعد تأكيد التحويل. راجع وصف الحزمة قبل الشراء.</div>
+          <div class="notice info" style="margin-top:18px">ملفات رقمية تُرسل على تليجرام بعد تأكيد التحويل. راجع وصف الحزمة قبل الشراء.</div>
         </div>
         <div class="card">
           <h3>ماذا يوجد في الحزمة</h3>
