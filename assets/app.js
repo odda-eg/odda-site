@@ -21,8 +21,8 @@
     return TG_LINK + (p ? '?start=' + p : '');
   }
   const PAY_TO = '01024906089';
-  // عرض الإطلاق: أول 10 عملاء — كود ODDA15 يخصم 15% (ينتهي 20 ديسمبر 2026)
-  const COUPONS = [{ code: 'ODDA15', percent: 15, until: '2026-12-20' }];
+  // عرض 72 ساعة: كود ODDA50 يخصم 50% (ينتهي 5 ديسمبر 2026 الساعة 6:30 ص بتوقيت القاهرة)
+  const COUPONS = [{ code: 'ODDA50', percent: 50, until: '2026-12-05T06:30:00+02:00' }];
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -101,7 +101,7 @@
     const input = $('#ccoupon'); const msg = $('#coupon-msg');
     const code = ((input && input.value) || '').trim().toUpperCase();
     if (!code) { if (msg) msg.textContent = 'اكتب الكود أولًا.'; return; }
-    const hit = COUPONS.find(c => c.code === code && (!c.until || new Date(c.until + 'T23:59:59') >= new Date()));
+    const hit = COUPONS.find(c => c.code === code && (!c.until || new Date(c.until.length === 10 ? c.until + 'T23:59:59' : c.until) >= new Date()));
     if (!hit) { appliedCoupon = null; if (msg) msg.textContent = 'مفيش كود خصم مفعّل بالكود ده حاليًا.'; renderCart(); return; }
     appliedCoupon = { code: hit.code, percent: hit.percent };
     if (msg) msg.textContent = `تم تطبيق خصم ${hit.percent}%.`;
