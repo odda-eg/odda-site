@@ -4,14 +4,22 @@
 
   const CART_KEY = 'odda_cart_v1';
   const ORDER_KEY = 'odda_last_order';
-  const WA_NUMBER = '201024906089';
+  const TG_LINK = 'https://t.me/+201024906089';
   const PAY_TO = '01024906089';
   const COUPONS = []; // لا يوجد كود خصم مفعّل حاليًا
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const money = (n) => new Intl.NumberFormat('ar-EG').format(n) + ' ج.م';
-  const waLink = (text) => 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text);
+  const tgLink = () => TG_LINK;
+  function copyText(text) {
+    try { navigator.clipboard.writeText(text); return true; } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta); return true;
+    }
+  }
 
   function toast(msg) {
     let t = $('.toast');
@@ -177,7 +185,11 @@
           <li>ابعت صورة التحويل على واتساب مع رقم الطلب.</li>
           <li>بعد التأكد من التحويل تُرسل الملفات على نفس المحادثة.</li>
         </ol>
-        <a class="btn amber" target="_blank" rel="noopener" href="${waLink(waText)}">إرسال الطلب وتأكيد التحويل على واتساب</a>
+        <a class="btn amber" id="tg-btn" target="_blank" rel="noopener" href="${TG_LINK}">إرسال الطلب وتأكيد التحويل على تليجرام</a>
+        <p class="small muted" style="margin-top:12px">هنفتح تليجرام على رقم المتجر. لو الرسالة مش متنسخة، انسخها من الصندوق ده والصقها في المحادثة.</p>
+        <label class="small muted" for="tg-text" style="display:block;margin-top:10px">نص الرسالة الجاهزة</label>
+        <textarea id="tg-text" readonly rows="7" style="width:100%;margin-top:6px;font-size:13px;line-height:1.7">${waText.replace(/</g, '&lt;')}</textarea>
+        <button class="btn ghost" id="tg-copy" type="button" style="margin-top:8px">انسخ الرسالة</button>
         <p class="small muted" style="margin-top:12px">نراجع التحويل ونرسل الملفات بعد التأكد منه. لا نضمن وقتًا محددًا للإرسال.</p>
       </div>
       <h3>تفاصيل الطلب</h3>
@@ -200,7 +212,7 @@
     if (done) {
       done.style.display = 'block';
       const link = done.querySelector('a[data-magnet]');
-      if (link) link.href = waLink('أهلًا، أنا ' + name + '. عايز قائمة فحص السيرة المجانية. رقمي: ' + contact);
+      if (link) link.href = TG_LINK;
     }
     const btn = $('#magnet-btn'); if (btn) btn.textContent = 'القائمة جاهزة تحت';
     const dl = $('#magnet-download'); if (dl) dl.style.display = 'inline-block';
@@ -215,8 +227,9 @@
       + 'وسيلة التواصل: ' + ((data.contact || data.email || '').trim()) + '\n'
       + 'الموضوع: ' + ((data.subject || 'استفسار').trim()) + '\n'
       + 'الرسالة: ' + ((data.message || '').trim());
-    window.open(waLink(text), '_blank', 'noopener');
-    toast('فتحنا واتساب برسالتك — ابعت الرسالة من هناك.');
+    copyText(text);
+    window.open(TG_LINK, '_blank', 'noopener');
+    toast('نسخنا رسالتك وفتحنا تليجرام — الصقها في المحادثة.');
   }
 
   function renderProductDetail() {
@@ -256,6 +269,11 @@
     if ($('#product-detail')) renderProductDetail();
     if ($('#cart-items')) renderCart();
     if ($('#order-body')) renderOrder();
+    const tgCopy = $('#tg-copy');
+    if (tgCopy) tgCopy.addEventListener('click', () => {
+      const t = $('#tg-text');
+      if (t) { copyText(t.value); toast('اتنسخت — الصقها في تليجرام.'); }
+    });
     const pay = $('#pay-form'); if (pay) pay.addEventListener('submit', submitOrder);
     const cbtn = $('#coupon-btn'); if (cbtn) cbtn.addEventListener('click', applyCoupon);
     const lead = $('#lead-form'); if (lead) lead.addEventListener('submit', submitLead);
