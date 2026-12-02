@@ -7,13 +7,14 @@
   const TG_BOT = 'OddaEG_bot';
   const TG_LINK = 'https://t.me/' + TG_BOT;
   // كود كل منتج في صيغة start للبوت: <كود><كمية>t<الإجمالي>c<الخصم>
-  const TG_CODE = { 'cv-kit': 'cv', 'application-kit': 'ap', 'interview-kit': 'iv', 'bundle': 'b' };
+  const TG_CODE = { 'cv-kit': 'cv', 'application-kit': 'ap', 'interview-kit': 'iv', 'bundle': 'b', 'cv-write': 'cw', 'cv-write-2': 'cx' };
+  const NO_DISC = ['cv-write', 'cv-write-2']; // خدمة الكتابة اليدوية خارج خصم ODDA50
   function startPayload(order) {
     if (!order || !order.items || order.items.length !== 1) return '';
     const it = order.items[0];
     const code = TG_CODE[it.id];
     if (!code || !it.qty || it.qty > 5) return '';
-    const disc = order.discount ? order.discount.percent : 0;
+    const disc = (order.discount && order.discount.amount > 0) ? order.discount.percent : 0;
     return code + it.qty + 't' + order.total + (disc ? 'c' + disc : '');
   }
   function startLink(order) {
@@ -87,10 +88,11 @@
   /* ---------- checkout ---------- */
   let appliedCoupon = null;
 
-  function paintDiscount(total) {
+  function paintDiscount(total, base) {
+    if (base === undefined) base = total;
     const line = $('#discount-line'); if (!line) return total;
-    if (!appliedCoupon) { line.style.display = 'none'; return total; }
-    const off = Math.round(total * appliedCoupon.percent / 100);
+    if (!appliedCoupon || !(base > 0)) { line.style.display = 'none'; return total; }
+    const off = Math.round(base * appliedCoupon.percent / 100);
     line.style.display = 'flex';
     $('#discount-label').textContent = `خصم ${appliedCoupon.percent}% (${appliedCoupon.code})`;
     $('#discount-amount').textContent = '− ' + money(off);
@@ -137,7 +139,8 @@
       </div>`;
     }).join('');
     const total = items.reduce((s, i) => s + ((map[i.id] || {}).price || 0) * i.qty, 0);
-    const payable = paintDiscount(total);
+    const base = items.reduce((s, i) => s + (NO_DISC.includes(i.id) ? 0 : ((map[i.id] || {}).price || 0) * i.qty), 0);
+    const payable = paintDiscount(total, base);
     const t = $('#cart-total'); if (t) t.textContent = money(payable);
     const b = $('#pay-btn'); if (b) b.disabled = false;
     $$('[data-remove]', box).forEach(x => x.addEventListener('click', () => { cart.remove(x.dataset.remove); renderCart(); }));
@@ -160,14 +163,15 @@
     const lines = cartLines();
     if (!lines.items.length) { toast('السلة فارغة'); return; }
     const subtotal = lines.subtotal;
-    const off = appliedCoupon ? Math.round(subtotal * appliedCoupon.percent / 100) : 0;
+    const base = lines.items.reduce((s, i) => s + (NO_DISC.includes(i.id) ? 0 : i.price * i.qty), 0);
+    const off = appliedCoupon ? Math.round(base * appliedCoupon.percent / 100) : 0;
     const order = {
       id: 'OD-' + Date.now().toString(36).toUpperCase().slice(-6),
       created_at: new Date().toISOString(),
       customer: { name, phone, email, notes: (data.notes || '').trim() },
       items: lines.items,
       subtotal,
-      discount: appliedCoupon ? { code: appliedCoupon.code, percent: appliedCoupon.percent, amount: off } : null,
+      discount: (appliedCoupon && off > 0) ? { code: appliedCoupon.code, percent: appliedCoupon.percent, amount: off } : null,
       total: subtotal - off,
       pay_to: PAY_TO
     };
@@ -269,6 +273,7 @@
         <div class="card">
           <h3>ماذا يوجد في الحزمة</h3>
           <ul>${(p.features || []).map(f => `<li>${f}</li>`).join('')}</ul>
+          ${p.note ? `<div class="notice info" style="margin-top:14px">${p.note}</div>` : ''}
           ${p.for_who ? `<h3 style="margin-top:18px">لمن هذا المنتج</h3><p class="muted small">${p.for_who}</p>` : ''}
         </div>
       </div>`;
