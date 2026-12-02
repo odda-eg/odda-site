@@ -6,7 +6,8 @@
   const ORDER_KEY = 'odda_last_order';
   const TG_LINK = 'https://t.me/+201024906089';
   const PAY_TO = '01024906089';
-  const COUPONS = []; // لا يوجد كود خصم مفعّل حاليًا
+  // عرض الإطلاق: أول 10 عملاء — كود ODDA15 يخصم 15% (ينتهي 20 ديسمبر 2026)
+  const COUPONS = [{ code: 'ODDA15', percent: 15, until: '2026-12-20' }];
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -85,7 +86,7 @@
     const input = $('#ccoupon'); const msg = $('#coupon-msg');
     const code = ((input && input.value) || '').trim().toUpperCase();
     if (!code) { if (msg) msg.textContent = 'اكتب الكود أولًا.'; return; }
-    const hit = COUPONS.find(c => c.code === code);
+    const hit = COUPONS.find(c => c.code === code && (!c.until || new Date(c.until + 'T23:59:59') >= new Date()));
     if (!hit) { appliedCoupon = null; if (msg) msg.textContent = 'مفيش كود خصم مفعّل بالكود ده حاليًا.'; renderCart(); return; }
     appliedCoupon = { code: hit.code, percent: hit.percent };
     if (msg) msg.textContent = `تم تطبيق خصم ${hit.percent}%.`;
