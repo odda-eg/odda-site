@@ -4,7 +4,22 @@
 
   const CART_KEY = 'odda_cart_v1';
   const ORDER_KEY = 'odda_last_order';
-  const TG_LINK = 'https://t.me/+201024906089';
+  const TG_BOT = 'OddaEG_bot';
+  const TG_LINK = 'https://t.me/' + TG_BOT;
+  // كود كل منتج في صيغة start للبوت: <كود><كمية>t<الإجمالي>c<الخصم>
+  const TG_CODE = { 'cv-kit': 'cv', 'application-kit': 'ap', 'interview-kit': 'iv', 'bundle': 'b' };
+  function startPayload(order) {
+    if (!order || !order.items || order.items.length !== 1) return '';
+    const it = order.items[0];
+    const code = TG_CODE[it.id];
+    if (!code || !it.qty || it.qty > 5) return '';
+    const disc = order.discount ? order.discount.percent : 0;
+    return code + it.qty + 't' + order.total + (disc ? 'c' + disc : '');
+  }
+  function startLink(order) {
+    const p = startPayload(order);
+    return TG_LINK + (p ? '?start=' + p : '');
+  }
   const PAY_TO = '01024906089';
   // عرض الإطلاق: أول 10 عملاء — كود ODDA15 يخصم 15% (ينتهي 20 ديسمبر 2026)
   const COUPONS = [{ code: 'ODDA15', percent: 15, until: '2026-12-20' }];
@@ -186,8 +201,8 @@
           <li>ابعت صورة التحويل على تليجرام مع رقم الطلب.</li>
           <li>بعد التأكد من التحويل تُرسل الملفات على نفس المحادثة.</li>
         </ol>
-        <a class="btn amber" id="tg-btn" target="_blank" rel="noopener" href="${TG_LINK}">إرسال الطلب وتأكيد التحويل على تليجرام</a>
-        <p class="small muted" style="margin-top:12px">هنفتح تليجرام على رقم المتجر. لو الرسالة مش متنسخة، انسخها من الصندوق ده والصقها في المحادثة.</p>
+        <a class="btn amber" id="tg-btn" target="_blank" rel="noopener" href="${startLink(order)}">افتح البوت وأكمل الطلب على تليجرام</a>
+        <p class="small muted" style="margin-top:12px">هيفتح بوت المتجر على تليجرام ومعاه تفاصيل طلبك. لو اللينك مفتحش، انسخ النص من الصندوق ده وابعته للبوت.</p>
         <label class="small muted" for="tg-text" style="display:block;margin-top:10px">نص الرسالة الجاهزة</label>
         <textarea id="tg-text" readonly rows="7" style="width:100%;margin-top:6px;font-size:13px;line-height:1.7">${waText.replace(/</g, '&lt;')}</textarea>
         <button class="btn ghost" id="tg-copy" type="button" style="margin-top:8px">انسخ الرسالة</button>
