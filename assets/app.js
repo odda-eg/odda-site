@@ -8,7 +8,6 @@
   const TG_LINK = 'https://t.me/' + TG_BOT;
   // كود كل منتج في صيغة start للبوت: <كود><كمية>t<الإجمالي>c<الخصم>
   const TG_CODE = { 'cv-kit': 'cv', 'application-kit': 'ap', 'interview-kit': 'iv', 'bundle': 'b', 'cv-write': 'cw', 'cv-write-2': 'cx' };
-  const NO_DISC = ['cv-write', 'cv-write-2']; // خدمة الكتابة اليدوية خارج خصم ODDA50
   function startPayload(order) {
     if (!order || !order.items || order.items.length !== 1) return '';
     const it = order.items[0];
@@ -22,8 +21,7 @@
     return TG_LINK + (p ? '?start=' + p : '');
   }
   const PAY_TO = '01024906089';
-  // عرض 72 ساعة: كود ODDA50 يخصم 50% (ينتهي 5 ديسمبر 2026 الساعة 6:30 ص بتوقيت القاهرة)
-  const COUPONS = [{ code: 'ODDA50', percent: 50, until: '2026-12-05T06:30:00+02:00' }];
+  const COUPONS = [];
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
