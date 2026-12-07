@@ -22,6 +22,7 @@
   }
   const PAY_TO = '01024906089';
   const COUPONS = [{ code: 'ODDA15', percent: 15, until: '2026-12-20' }];
+  const NO_DISC = ['cv-write', 'cv-write-2']; // خدمة الكتابة خارج أي خصم
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
