@@ -21,7 +21,7 @@
     return TG_LINK + (p ? '?start=' + p : '');
   }
   const PAY_TO = '01024906089';
-  const COUPONS = [];
+  const COUPONS = [{ code: 'ODDA15', percent: 15, until: '2026-12-20' }];
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
